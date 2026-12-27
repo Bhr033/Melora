@@ -7,7 +7,9 @@ on:
 
 jobs:
   flutter:
-    runs-on: macos-latest
+    # Pushes to main use our own Mac, as GitHub is often out of them. Never pull requests: anyone
+    # can open one.
+    runs-on: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'own-mac' || 'macos-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
@@ -20,6 +22,20 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
+      - run: flutter build ios --release --no-codesign
+
+  # Everything that drives a browser. None of it needs a Mac.
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: 3.47.3
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart run build_runner build
       - run: flutter test --platform chrome test/session_store_test.dart test/database_startup_test.dart test/artwork_store_web_test.dart
       - name: Build web from the files Vercel receives
         run: bash scripts/build-web-from-vercel-files.sh "$RUNNER_TEMP/vercel-files"
@@ -29,6 +45,5 @@ jobs:
           WEB_BUILD_DIR: ${{ runner.temp }}/vercel-files/build/web
         run: |
           npm ci
-          npx playwright install webkit
+          npx playwright install --with-deps webkit
           npx playwright test
-      - run: flutter build ios --release --no-codesign
