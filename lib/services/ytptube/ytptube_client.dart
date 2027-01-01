@@ -60,6 +60,32 @@ const ytptubeAudioOptions =
     '-f bestaudio/best -x --embed-metadata '
     '--embed-thumbnail --convert-thumbnails jpg';
 
+/// Saregama videos open with an intro, so their first 5 seconds are cut off.
+String ytptubeOptionsFor(String channel) =>
+    channel.trim().toLowerCase().startsWith('saregama')
+    ? '$ytptubeAudioOptions --download-sections "*5-inf"'
+    : ytptubeAudioOptions;
+
+/// Channel name of a pasted YouTube link, or empty if it cannot be read.
+Future<String> _youtubeChannel(String url) async {
+  final host = Uri.tryParse(url)?.host ?? '';
+  if (!host.endsWith('youtube.com') && host != 'youtu.be') return '';
+  try {
+    final response = await http
+        .get(
+          Uri.https('www.youtube.com', '/oembed', {
+            'url': url,
+            'format': 'json',
+          }),
+        )
+        .timeout(const Duration(seconds: 10));
+    final body = jsonDecode(utf8.decode(response.bodyBytes));
+    return (body as Map)['author_name'].toString();
+  } catch (_) {
+    return '';
+  }
+}
+
 class YtptubeClient {
   YtptubeClient({required String address, required this.apiKey})
     : base = Uri.parse(_normalize(address));
@@ -96,12 +122,13 @@ class YtptubeClient {
     );
   }
 
-  Future<void> download(String url) async {
+  Future<void> download(String url, {String? channel}) async {
+    final options = ytptubeOptionsFor(channel ?? await _youtubeChannel(url));
     final response = await http
         .post(
           base.resolve('api/history'),
           headers: _headers,
-          body: jsonEncode({'url': url, 'cli': ytptubeAudioOptions}),
+          body: jsonEncode({'url': url, 'cli': options}),
         )
         .timeout(const Duration(seconds: 30));
     _check(response);

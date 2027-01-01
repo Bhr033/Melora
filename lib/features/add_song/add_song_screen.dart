@@ -111,7 +111,7 @@ class _AddSongScreenState extends State<AddSongScreen> {
   }
 
   Future<void> _choose(SongResult result) => _run((client) async {
-    await client.download(result.url);
+    await client.download(result.url, channel: result.channel);
     return _sent;
   });
 
