@@ -45,4 +45,21 @@ void main() {
     const topic = SongResult(title: 'a', channel: 'X - Topic', url: 'u2');
     expect(officialFirst([fan, topic]).first, topic);
   });
+
+  test('editing a song keeps artists Jellyfin has no page for', () {
+    final item = <String, dynamic>{
+      'Artists': ['Sid Sriram', 'Thaman S'],
+      'ArtistItems': <dynamic>[],
+      'AlbumArtist': 'Thaman S',
+      'AlbumArtists': <dynamic>[],
+    };
+    keepArtists(item);
+    expect(item['ArtistItems'], [
+      {'Name': 'Sid Sriram'},
+      {'Name': 'Thaman S'},
+    ]);
+    expect(item['AlbumArtists'], [
+      {'Name': 'Thaman S'},
+    ]);
+  });
 }

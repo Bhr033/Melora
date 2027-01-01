@@ -1,4 +1,27 @@
-import 'dart:convert';
+i/// Jellyfin saves artists from `ArtistItems` and `AlbumArtists`, but when
+/// reading it leaves out any artist it has no page for. Sending that back
+/// would erase them, so both are rebuilt from the plain name fields.
+void keepArtists(Map<String, dynamic> item) {
+  List<Map<String, dynamic>> named(Iterable<Object?> names) => [
+    for (final name in {...names.whereType<String>()})
+      if (name.trim().isNotEmpty) {'Name': name},
+  ];
+  List<Object?> namesIn(String key) => [
+    for (final entry in item[key] as List<dynamic>? ?? const [])
+      (entry as Map)['Name'],
+  ];
+  final artists = item['Artists'] as List<dynamic>? ?? const [];
+  item['ArtistItems'] = named(
+    artists.isEmpty ? namesIn('ArtistItems') : artists,
+  );
+  final albumArtists = namesIn('AlbumArtists');
+  item['AlbumArtists'] = named([
+    item['AlbumArtist'],
+    ...albumArtists,
+  ]);
+}
+
+mport 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
@@ -322,6 +345,7 @@ class JellyfinClient {
       _uri(session, '/Users/${session.userId}/Items/$itemId'),
     );
     item['Name'] = name;
+    keepArtists(item);
     if (genre.isNotEmpty) {
       item['Genres'] = genre.split(',').map((g) => g.trim()).toList();
     }
