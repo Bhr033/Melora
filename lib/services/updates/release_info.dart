@@ -23,11 +23,23 @@ class ReleaseInfo {
     return ReleaseInfo(
       version: version,
       name: title == null || title.isEmpty ? 'Spotifin $version' : title,
-      url: url,
+      // Link straight to the APK, so one tap downloads it.
+      url: _apkUrl(json) ?? url,
       publishedAt: publishedAt is String
           ? DateTime.tryParse(publishedAt)
           : null,
     );
+  }
+
+  static String? _apkUrl(Map<String, dynamic> json) {
+    final assets = json['assets'];
+    if (assets is! List) return null;
+    for (final asset in assets) {
+      if (asset is! Map) continue;
+      final link = asset['browser_download_url'];
+      if (link is String && link.endsWith('.apk')) return link;
+    }
+    return null;
   }
 
   final String version;

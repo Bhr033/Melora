@@ -26,7 +26,7 @@ Future<void> promptUpdateAvailable(
         FilledButton(
           onPressed: () =>
               Navigator.pop(context, UpdatePromptAction.viewRelease),
-          child: const Text('View release'),
+          child: const Text('Download update'),
         ),
       ],
     ),

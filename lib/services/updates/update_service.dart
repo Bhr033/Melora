@@ -21,7 +21,7 @@ class UpdateService {
 
   static final latestReleaseUri = Uri.https(
     'api.github.com',
-    '/repos/pablopunk/spotifin/releases/latest',
+    '/repos/Bhr033/Spotify/releases/latest',
   );
 
   final http.Client _http;
