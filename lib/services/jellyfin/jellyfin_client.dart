@@ -20,6 +20,27 @@ class JellyfinException implements Exception {
   String toString() => message;
 }
 
+/// Home network, Tailscale (100.64.0.0/10 and .ts.net) and this device.
+bool isPrivateHost(String host) {
+  if (host == 'localhost' ||
+      host.endsWith('.local') ||
+      host.endsWith('.ts.net')) {
+    return true;
+  }
+  final parts = host.split('.').map(int.tryParse).toList();
+  if (parts.length != 4 ||
+      parts.any((part) => part == null || part < 0 || part > 255)) {
+    return false;
+  }
+  final a = parts[0]!;
+  final b = parts[1]!;
+  return a == 10 ||
+      a == 127 ||
+      (a == 192 && b == 168) ||
+      (a == 172 && b >= 16 && b <= 31) ||
+      (a == 100 && b >= 64 && b <= 127);
+}
+
 class JellyfinClient {
   JellyfinClient({
     http.Client? httpClient,
@@ -598,7 +619,10 @@ class JellyfinClient {
     if (uri == null || uri.host.isEmpty) {
       throw const JellyfinException('Enter a valid Jellyfin address.');
     }
-    if (uri.scheme != 'https') {
+    // Plain http is only for a server on home Wi-Fi or a private Tailscale
+    // network, never one out on the open internet.
+    if (uri.scheme != 'https' &&
+        !(uri.scheme == 'http' && isPrivateHost(uri.host))) {
       throw const JellyfinException('Jellyfin requires an HTTPS address.');
     }
     if (uri.userInfo.isNotEmpty ||

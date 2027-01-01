@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spotifin/services/jellyfin/jellyfin_client.dart';
 import 'package:spotifin/services/ytptube/song_link.dart';
 import 'package:spotifin/services/ytptube/ytptube_client.dart';
 
@@ -17,6 +18,13 @@ void main() {
       classifySongInput('https://www.instagram.com/reel/abc/'),
       SongInputKind.link,
     );
+  });
+
+  test('allows plain http only on private networks', () {
+    expect(isPrivateHost('192.168.29.144'), isTrue);
+    expect(isPrivateHost('100.101.5.9'), isTrue);
+    expect(isPrivateHost('example.com'), isFalse);
+    expect(isPrivateHost('8.8.8.8'), isFalse);
   });
 
   test('reads a Spotify song name', () {
