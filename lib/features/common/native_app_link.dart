@@ -9,7 +9,7 @@ class NativeAppLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Link(
-    uri: Uri.parse('https://github.com/Bhr033/Spotify/releases/latest'),
+    uri: Uri.parse('https://github.com/Bhr033/Melora/releases/latest'),
     target: LinkTarget.blank,
     builder: (context, followLink) => TextButton.icon(
       onPressed: followLink,

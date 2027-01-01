@@ -348,6 +348,21 @@ class JellyfinClient {
     );
   }
 
+  /// Creates a normal (not admin) account. Needs an admin session.
+  Future<void> createUser(
+    JellyfinSession session,
+    String name,
+    String password,
+  ) async {
+    _ensureSuccess(
+      await _http.post(
+        _uri(session, '/Users/New'),
+        headers: {..._headers(session), 'Content-Type': 'application/json'},
+        body: jsonEncode({'Name': name, 'Password': password}),
+      ),
+    );
+  }
+
   Future<void> deleteItem(JellyfinSession session, String itemId) async {
     final response = await _http.delete(
       _uri(session, '/Items/$itemId'),

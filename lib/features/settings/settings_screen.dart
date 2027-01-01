@@ -13,6 +13,7 @@ import '../common/design_system.dart';
 import '../downtify/downtify_settings_screen.dart';
 import '../updates/update_prompt.dart';
 import '../common/glass_overlays.dart';
+import 'add_person.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -146,6 +147,13 @@ class SettingsScreen extends ConsumerWidget {
                 const Divider(indent: 16, endIndent: 16),
               ],
               ListTile(
+                leading: const Icon(Icons.person_add_alt_1_rounded),
+                title: const Text('Add a person'),
+                subtitle: const Text('Create a login for someone else'),
+                onTap: () => addPerson(context, ref),
+              ),
+              const Divider(indent: 16, endIndent: 16),
+              ListTile(
                 leading: SvgPicture.asset(
                   'assets/branding/github.svg',
                   width: 24,
@@ -203,7 +211,7 @@ class SettingsScreen extends ConsumerWidget {
 
   Future<void> _openGitHub(BuildContext context) async {
     final opened = await launchUrl(
-      Uri.parse('https://github.com/Bhr033/Spotify'),
+      Uri.parse('https://github.com/Bhr033/Melora'),
       mode: LaunchMode.externalApplication,
     );
     if (opened || !context.mounted) return;

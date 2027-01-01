@@ -201,7 +201,7 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 32),
+                              const SizedBox(height: 12),
                               if (playingElsewhere)
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 12),
@@ -220,9 +220,11 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                                   ),
                                   child: LayoutBuilder(
                                     builder: (context, constraints) => SizedBox(
+                                      // Small enough that the tabs below
+                                      // show without scrolling.
                                       height: constraints.maxWidth.clamp(
                                         0,
-                                        420,
+                                        MediaQuery.sizeOf(context).height * .3,
                                       ),
                                       child: PlayerArtworkCarousel(
                                         tracks: fullQueue,
@@ -233,7 +235,7 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 28),
+                              const SizedBox(height: 16),
                               Row(
                                 children: [
                                   Expanded(
@@ -243,9 +245,11 @@ class _NowPlayingState extends ConsumerState<_NowPlaying> {
                                       children: [
                                         Text(
                                           track.name,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
                                           style: Theme.of(context)
                                               .textTheme
-                                              .headlineLarge,
+                                              .titleLarge,
                                         ),
                                         PlayerCollectionLinks(
                                           track: track,
