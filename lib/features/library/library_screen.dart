@@ -13,6 +13,7 @@ import '../common/artwork.dart';
 import '../common/album_context_menu.dart';
 import '../common/collection_download_button.dart';
 import '../common/design_system.dart';
+import '../common/fast_scroller.dart';
 import '../common/go_shuffle_button.dart';
 import '../common/playlist_artwork.dart';
 import '../common/playlist_context_menu.dart';
@@ -118,7 +119,10 @@ class _TrackList extends ConsumerWidget {
         onCenterTap: (item) => ref
             .read(activePlaybackProvider)
             .playTrack(item.tracks.single, sorted),
-        list: ListView.builder(
+        list: FastScroller(
+topInset: 80,
+bottomInset: SpotifinChromeInsets.bottomOf(context) + 8,
+child: ListView.builder(
           key: const PageStorageKey('library-songs'),
           padding: EdgeInsets.only(
             bottom: SpotifinChromeInsets.bottomOf(context),
@@ -127,6 +131,7 @@ class _TrackList extends ConsumerWidget {
           itemBuilder: (context, index) =>
               TrackTile(track: sorted[index], contextTracks: sorted),
         ),
+),
       ),
     );
   }
@@ -190,7 +195,10 @@ class _CollectionGrid extends StatelessWidget {
         ),
       );
     }
-    return spotifinGrid(
+    return FastScroller(
+topInset: 80,
+bottomInset: SpotifinChromeInsets.bottomOf(context) + 8,
+child: spotifinGrid(
       itemCount: items.length,
       itemBuilder: (context, index) => _CollectionCard(
         title: items[index].title,
@@ -198,7 +206,8 @@ class _CollectionGrid extends StatelessWidget {
         artist: artist,
         collectionId: items[index].collectionId,
       ),
-    );
+    ),
+);
   }
 }
 
@@ -439,7 +448,10 @@ class _PlaylistsTab extends ConsumerWidget {
                 : ref
                       .read(activePlaybackProvider)
                       .replaceQueue(item.tracks, shuffle: false),
-            list: spotifinGrid(
+            list: FastScroller(
+topInset: 80,
+bottomInset: SpotifinChromeInsets.bottomOf(context) + 8,
+child: spotifinGrid(
               itemCount: playlists.length,
               itemBuilder: (context, index) {
                 final playlist = playlists[index];
@@ -481,6 +493,7 @@ class _PlaylistsTab extends ConsumerWidget {
                 );
               },
             ),
+),
           ),
         );
       },
@@ -750,7 +763,9 @@ class CollectionScreen extends ConsumerWidget {
               : CoverflowScrollTracker(
                   viewId: viewId,
                   itemCount: items.length,
-                  child: CustomScrollView(
+                  child: FastScroller(
+bottomInset: SpotifinChromeInsets.bottomOf(context) + 8,
+child: CustomScrollView(
                     slivers: [
                       SliverToBoxAdapter(child: header),
                       SliverList.builder(
@@ -767,6 +782,7 @@ class CollectionScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
+),
                 ),
         ),
       );

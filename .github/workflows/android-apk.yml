@@ -56,4 +56,4 @@ jobs:
 
       # Runs last, so a failing check never hides the app.
       - run: sudo apt-get update && sudo apt-get install -y clang pkg-config libgtk-3-dev libxi-dev libsecret-1-dev
-      - run: flutter test test/add_song_test.dart
+      - run: flutter test test/add_song_test.dart test/fast_scroller_test.dart

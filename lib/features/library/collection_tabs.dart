@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../storage/database.dart';
 import '../common/design_system.dart';
+import '../common/fast_scroller.dart';
 import '../common/glass.dart';
 import '../common/track_tile.dart';
 import '../coverflow/coverflow_controller.dart';
@@ -80,7 +81,10 @@ class CollectionSongsTab extends ConsumerWidget {
         list: Column(
           children: [
             Expanded(
-              child: ListView.builder(
+              child: FastScroller(
+topInset: 80,
+bottomInset: SpotifinChromeInsets.bottomOf(context) + 8,
+child: ListView.builder(
                 key: PageStorageKey(viewId),
                 padding: EdgeInsets.only(
                   bottom: SpotifinChromeInsets.bottomOf(context),
@@ -89,6 +93,7 @@ class CollectionSongsTab extends ConsumerWidget {
                 itemBuilder: (context, index) =>
                     TrackTile(track: tracks[index], contextTracks: tracks),
               ),
+),
             ),
           ],
         ),
