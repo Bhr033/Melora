@@ -118,9 +118,11 @@ class MobilePlayerBar extends StatelessWidget {
     required this.active,
     required this.onOpenPlayer,
     this.integrated = false,
+    this.onClose,
     super.key,
   });
 
+  final VoidCallback? onClose;
   final Track track;
   final ActivePlayback active;
   final VoidCallback onOpenPlayer;
@@ -199,6 +201,12 @@ class MobilePlayerBar extends StatelessWidget {
                             onPressed: active.next,
                             icon: const Icon(Icons.skip_next_rounded),
                           ),
+                          if (onClose != null)
+                            IconButton(
+                              tooltip: 'Close player',
+                              onPressed: onClose,
+                              icon: const Icon(Icons.close_rounded),
+                            ),
                         ],
                       ),
                     ),

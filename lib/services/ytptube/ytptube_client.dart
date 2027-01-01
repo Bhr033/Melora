@@ -106,7 +106,8 @@ class YtptubeClient {
   }
 
   void _check(http.Response response) {
-    if (response.statusCode == 200) return;
+    // Any 2xx is success: adding a download can answer 202 "Accepted".
+    if (response.statusCode >= 200 && response.statusCode < 300) return;
     if (response.statusCode == 401 || response.statusCode == 403) {
       throw Exception('YTPTube rejected the key. Check it in the settings.');
     }

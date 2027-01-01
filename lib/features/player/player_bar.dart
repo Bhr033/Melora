@@ -21,6 +21,18 @@ import 'player_artwork_carousel.dart';
 import 'player_collection_links.dart';
 import 'playback_device_menu.dart';
 
+/// Remembers which song's mini player was closed with the X.
+class _MiniBarDismissal extends ChangeNotifier {
+  String? trackId;
+
+  void dismiss(String id) {
+    trackId = id;
+    notifyListeners();
+  }
+}
+
+final _miniBarDismissal = _MiniBarDismissal();
+
 class PlayerBar extends ConsumerWidget {
   const PlayerBar({this.integratedMobile = false, super.key});
 
@@ -30,10 +42,16 @@ class PlayerBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final active = ref.watch(activePlaybackProvider);
     return ListenableBuilder(
-      listenable: active,
+      listenable: Listenable.merge([active, _miniBarDismissal]),
       builder: (context, _) {
         final track = active.state.track;
         if (track == null) return const SizedBox.shrink();
+        // Playing again, or a different song, brings the bar back.
+        if (active.state.playing || _miniBarDismissal.trackId != track.id) {
+          _miniBarDismissal.trackId = null;
+        } else {
+          return const SizedBox.shrink();
+        }
         final useSidePanel =
             MediaQuery.sizeOf(context).width >= SpotifinBreakpoints.playerPanel;
         void showPlayer() => useSidePanel
@@ -63,6 +81,10 @@ class PlayerBar extends ConsumerWidget {
                   active: active,
                   onOpenPlayer: showPlayer,
                   integrated: integratedMobile,
+                  onClose: () async {
+                    if (active.state.playing) await active.pause();
+                    _miniBarDismissal.dismiss(track.id);
+                  },
                 ),
         );
       },
