@@ -16,6 +16,7 @@ import '../../services/mixes/mix_generator.dart';
 import '../../services/playback/recently_played.dart';
 import '../../services/search/search_text.dart';
 import '../../storage/database.dart';
+import '../add_song/add_song_screen.dart';
 import '../common/album_context_menu.dart';
 import '../common/artwork.dart';
 import '../common/context_menu.dart';
@@ -30,6 +31,7 @@ import '../downtify/downtify_song_results.dart';
 import '../downtify/downtify_tab.dart';
 import '../library/collection_sort.dart';
 import '../library/library_screen.dart';
+import '../mood/mood_section.dart';
 import 'home_section.dart';
 import 'playlists_section.dart';
 
@@ -219,6 +221,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
                 actions: [
+                  IconButton(
+                    tooltip: 'Add song',
+                    icon: const Icon(Icons.add_circle_outline_rounded),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AddSongScreen(),
+                      ),
+                    ),
+                  ),
                   if (!_usesPullToRefresh)
                     IconButton(
                       tooltip: 'Refresh library',
@@ -269,6 +280,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: _EmptyCatalog(),
                 )
               else ...[
+                SliverToBoxAdapter(child: MoodSection(tracks: tracks)),
                 _RecentlyPlayedSliver(
                   serverTracks: catalog.recent,
                   onOpenCollection: _openCollection,

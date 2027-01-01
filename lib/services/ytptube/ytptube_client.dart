@@ -1,0 +1,115 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+/// A search result returned by YTPTube (yt-dlp).
+class SongResult {
+  const SongResult({
+    required this.title,
+    required this.channel,
+    required this.url,
+    this.seconds,
+  });
+
+  final String title;
+  final String channel;
+  final String url;
+  final int? seconds;
+
+  /// YouTube's auto-generated "Artist - Topic" channels and official channels.
+  bool get looksOfficial {
+    final name = channel.toLowerCase();
+    return name.endsWith(' - topic') ||
+        name.endsWith('vevo') ||
+        name.contains('official');
+  }
+
+  String get length {
+    final total = seconds;
+    if (total == null) return '';
+    return '${total ~/ 60}:${(total % 60).toString().padLeft(2, '0')}';
+  }
+
+  static SongResult? fromJson(Object? json) {
+    if (json is! Map) return null;
+    var url = (json['webpage_url'] ?? json['url'] ?? '').toString();
+    final id = (json['id'] ?? '').toString();
+    if (!url.startsWith('http')) {
+      if (id.isEmpty) return null;
+      url = 'https://www.youtube.com/watch?v=$id';
+    }
+    final duration = json['duration'];
+    return SongResult(
+      title: (json['title'] ?? 'Unknown title').toString(),
+      channel: (json['channel'] ?? json['uploader'] ?? 'Unknown channel')
+          .toString(),
+      url: url,
+      seconds: duration is num ? duration.round() : null,
+    );
+  }
+}
+
+/// Official-looking results first, otherwise keeping YouTube's order.
+List<SongResult> officialFirst(List<SongResult> results) => [
+  ...results.where((result) => result.looksOfficial),
+  ...results.where((result) => !result.looksOfficial),
+];
+
+/// Best available audio, without converting to MP3.
+const ytptubeAudioOptions = '-f bestaudio/best -x --embed-metadata';
+
+class YtptubeClient {
+  YtptubeClient({required String address, required this.apiKey})
+    : base = Uri.parse(_normalize(address));
+
+  final Uri base;
+  final String apiKey;
+
+  static String _normalize(String address) {
+    var value = address.trim();
+    if (!value.startsWith('http')) value = 'http://$value';
+    return value.endsWith('/') ? value : '$value/';
+  }
+
+  Map<String, String> get _headers => {
+    'Content-Type': 'application/json',
+    if (apiKey.trim().isNotEmpty) 'Authorization': 'Bearer ${apiKey.trim()}',
+  };
+
+  Future<List<SongResult>> search(String query) async {
+    final uri = base
+        .resolve('api/yt-dlp/url/info')
+        .replace(
+          queryParameters: {'url': 'ytsearch8:$query', 'entries': 'true'},
+        );
+    final response = await http
+        .get(uri, headers: _headers)
+        .timeout(const Duration(seconds: 60));
+    _check(response);
+    final body = jsonDecode(utf8.decode(response.bodyBytes));
+    final entries = body is Map ? body['entries'] : null;
+    if (entries is! List) return const [];
+    return officialFirst(
+      entries.map(SongResult.fromJson).whereType<SongResult>().toList(),
+    );
+  }
+
+  Future<void> download(String url) async {
+    final response = await http
+        .post(
+          base.resolve('api/history'),
+          headers: _headers,
+          body: jsonEncode({'url': url, 'cli': ytptubeAudioOptions}),
+        )
+        .timeout(const Duration(seconds: 30));
+    _check(response);
+  }
+
+  void _check(http.Response response) {
+    if (response.statusCode == 200) return;
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      throw Exception('YTPTube rejected the key. Check it in the settings.');
+    }
+    throw Exception('YTPTube error ${response.statusCode}.');
+  }
+}
