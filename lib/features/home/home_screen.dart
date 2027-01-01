@@ -164,7 +164,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PopScope(
+    canPop: _query.isEmpty,
+    onPopInvokedWithResult: (didPop, _) {
+      if (didPop) return;
+      _searchController.clear();
+      _searchFocusNode.unfocus();
+      _search('');
+    },
+    child: _buildContent(context),
+  );
+
+  Widget _buildContent(BuildContext context) {
     final downtify = AppFeatures.downtify
         ? ref.watch(downtifyControllerProvider)
         : const DowntifyState(availability: DowntifyAvailability.unconfigured);

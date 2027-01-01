@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/providers.dart';
 import '../../services/updates/release_info.dart';
+import '../../services/updates/update_installer.dart';
 import '../common/glass_overlays.dart';
 
 enum UpdatePromptAction { close, viewRelease }
@@ -17,7 +17,7 @@ Future<void> promptUpdateAvailable(
     context: context,
     builder: (context) => GlassAlertDialog(
       title: Text(release.name),
-      content: Text('Spotifin ${release.version} is available.'),
+      content: Text('Version ${release.version} is available.'),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, UpdatePromptAction.close),
@@ -26,7 +26,7 @@ Future<void> promptUpdateAvailable(
         FilledButton(
           onPressed: () =>
               Navigator.pop(context, UpdatePromptAction.viewRelease),
-          child: const Text('Download update'),
+          child: const Text('Update now'),
         ),
       ],
     ),
@@ -34,7 +34,7 @@ Future<void> promptUpdateAvailable(
   await ref.read(updateControllerProvider.notifier).dismiss();
   if (!context.mounted) return;
   if (action == UpdatePromptAction.viewRelease) {
-    await _openRelease(context, release.url);
+    await installUpdate(context, release.url);
   }
 }
 
@@ -56,14 +56,3 @@ Future<void> showUpToDateDialog(BuildContext context, String? version) =>
         ],
       ),
     );
-
-Future<void> _openRelease(BuildContext context, String url) async {
-  final opened = await launchUrl(
-    Uri.parse(url),
-    mode: LaunchMode.externalApplication,
-  );
-  if (opened || !context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(content: Text('Could not open the release page.')),
-  );
-}

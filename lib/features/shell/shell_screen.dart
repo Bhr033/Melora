@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
@@ -153,10 +154,29 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     }
     return ListenableBuilder(
       listenable: widget.controller,
-      builder: (context, _) => AmbientArtworkScope(
-        child: GlassNavigationShell(child: Builder(builder: _buildShell)),
+      builder: (context, _) => PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _handleBack();
+        },
+        child: AmbientArtworkScope(
+          child: GlassNavigationShell(child: Builder(builder: _buildShell)),
+        ),
       ),
     );
+  }
+
+  /// Back closes the open page or search, then goes Home, then leaves the app.
+  Future<void> _handleBack() async {
+    final index = widget.controller.selectedIndex;
+    final navigator = _navigatorKeys[index].currentState;
+    if (navigator != null && await navigator.maybePop()) return;
+    if (!mounted) return;
+    if (index != 0) {
+      widget.controller.selectDestination(0);
+    } else {
+      await SystemNavigator.pop();
+    }
   }
 
   Widget _buildShell(BuildContext context) {

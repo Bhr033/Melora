@@ -55,8 +55,10 @@ List<SongResult> officialFirst(List<SongResult> results) => [
   ...results.where((result) => !result.looksOfficial),
 ];
 
-/// Best available audio, without converting to MP3.
-const ytptubeAudioOptions = '-f bestaudio/best -x --embed-metadata';
+/// Best available audio, without converting to MP3, with its cover picture.
+const ytptubeAudioOptions =
+    '-f bestaudio/best -x --embed-metadata '
+    '--embed-thumbnail --convert-thumbnails jpg';
 
 class YtptubeClient {
   YtptubeClient({required String address, required this.apiKey})
