@@ -11,6 +11,7 @@ import 'context_menu.dart';
 import 'design_system.dart';
 import 'glass_popup_menu.dart';
 import 'mobile_track_queue_actions.dart';
+import 'playlist_actions.dart';
 import 'glass_overlays.dart';
 
 class TrackTile extends ConsumerStatefulWidget {
@@ -501,29 +502,31 @@ Future<void> _addToPlaylist(
       .select(ref.read(databaseProvider).playlists)
       .get();
   if (!context.mounted) return;
-  if (playlists.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Create a playlist from the sidebar first.'),
-      ),
-    );
-    return;
-  }
   final selected = await showDialog<String>(
     context: context,
     builder: (context) => GlassSimpleDialog(
       title: const Text('Add to playlist'),
-      children: playlists
-          .map(
-            (playlist) => SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, playlist.id),
-              child: Text(playlist.name),
-            ),
-          )
-          .toList(),
+      children: [
+        SimpleDialogOption(
+          onPressed: () => Navigator.pop(context, ''),
+          child: const Text('+ New playlist'),
+        ),
+        for (final playlist in playlists)
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, playlist.id),
+            child: Text(playlist.name),
+          ),
+      ],
     ),
   );
-  if (selected != null) {
+  if (selected == '') {
+    if (!context.mounted) return;
+    final name = await requestPlaylistName(context, title: 'New playlist');
+    if (name == null) return;
+    await ref
+        .read(appControllerProvider.notifier)
+        .createPlaylist(name, [track.id]);
+  } else if (selected != null) {
     await ref
         .read(appControllerProvider.notifier)
         .addToPlaylist(selected, track.id);

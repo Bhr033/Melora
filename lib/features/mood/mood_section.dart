@@ -16,6 +16,21 @@ List<String> moodTrackIds(Playlist? playlist) => playlist == null
     ? const []
     : (jsonDecode(playlist.trackIds) as List<dynamic>).cast<String>();
 
+/// Genre or tag words that put a song in a mood without tagging it by hand.
+const moodWords = {
+  'Focus': ['classical', 'instrumental', 'ambient', 'lo-fi', 'lofi', 'study'],
+  'Chill': ['chill', 'acoustic', 'jazz', 'melody', 'soft', 'r&b', 'lounge'],
+  'Energetic': ['dance', 'hip hop', 'hip-hop', 'rap', 'rock', 'edm', 'party'],
+  'Sad': ['sad', 'blues', 'heartbreak', 'melancholy'],
+};
+
+bool matchesMood(String mood, Iterable<String> labels) => labels.any(
+  (label) => moodWords[mood]!.any(label.toLowerCase().contains),
+);
+
+List<String> _labels(Track track) =>
+    (jsonDecode(track.labels) as List<dynamic>).cast<String>();
+
 class MoodSection extends ConsumerWidget {
   const MoodSection({required this.tracks, super.key});
 
@@ -36,9 +51,14 @@ class MoodSection extends ConsumerWidget {
     Playlist? playlist,
   ) async {
     final ids = moodTrackIds(playlist).toSet();
-    final chosen = tracks.where((track) => ids.contains(track.id)).toList();
+    final chosen = tracks
+        .where(
+          (track) =>
+              ids.contains(track.id) || matchesMood(mood, _labels(track)),
+        )
+        .toList();
     if (chosen.isEmpty) {
-      _say(context, 'No $mood songs yet. Play a song, then tag it below.');
+      _say(context, 'No $mood songs found. Play a song, then tag it below.');
       return;
     }
     await ref
@@ -93,6 +113,7 @@ class MoodSection extends ConsumerWidget {
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (final mood in moods)
                     FilledButton.tonalIcon(
@@ -111,6 +132,7 @@ class MoodSection extends ConsumerWidget {
               const Text('Tag the playing song:'),
               Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (final mood in moods)
                     ActionChip(

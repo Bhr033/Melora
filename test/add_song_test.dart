@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spotifin/features/mood/mood_section.dart';
 import 'package:spotifin/services/jellyfin/jellyfin_client.dart';
 import 'package:spotifin/services/ytptube/song_link.dart';
 import 'package:spotifin/services/ytptube/ytptube_client.dart';
@@ -25,6 +26,11 @@ void main() {
     expect(isPrivateHost('100.101.5.9'), isTrue);
     expect(isPrivateHost('example.com'), isFalse);
     expect(isPrivateHost('8.8.8.8'), isFalse);
+  });
+
+  test('sorts songs into moods by genre', () {
+    expect(matchesMood('Energetic', ['Hip Hop']), isTrue);
+    expect(matchesMood('Sad', ['Telugu']), isFalse);
   });
 
   test('reads a Spotify song name', () {
