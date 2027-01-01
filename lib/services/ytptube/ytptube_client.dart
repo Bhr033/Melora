@@ -87,11 +87,18 @@ Future<String> _youtubeChannel(String url) async {
 }
 
 class YtptubeClient {
-  YtptubeClient({required String address, required this.apiKey})
+  YtptubeClient({
+    required String address,
+    required this.apiKey,
+    this.folder = '',
+  })
     : base = Uri.parse(_normalize(address));
 
   final Uri base;
   final String apiKey;
+
+  /// Subfolder of the server's download folder; empty means the default.
+  final String folder;
 
   static String _normalize(String address) {
     var value = address.trim();
@@ -128,7 +135,11 @@ class YtptubeClient {
         .post(
           base.resolve('api/history'),
           headers: _headers,
-          body: jsonEncode({'url': url, 'cli': options}),
+          body: jsonEncode({
+            'url': url,
+            'cli': options,
+            if (folder.trim().isNotEmpty) 'folder': folder.trim(),
+          }),
         )
         .timeout(const Duration(seconds: 30));
     _check(response);

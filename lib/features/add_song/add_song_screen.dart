@@ -8,6 +8,7 @@ import '../../services/ytptube/ytptube_client.dart';
 
 const _addressKey = 'ytptube_address';
 const _apiKeyKey = 'ytptube_api_key';
+const _folderKey = 'ytptube_folder';
 
 /// Search by name or paste a link; the server phone downloads the audio.
 class AddSongScreen extends StatefulWidget {
@@ -21,6 +22,7 @@ class _AddSongScreenState extends State<AddSongScreen> {
   static const _storage = FlutterSecureStorage();
   final _address = TextEditingController();
   final _apiKey = TextEditingController();
+  final _folder = TextEditingController();
   final _input = TextEditingController();
   List<SongResult> _results = const [];
   String? _message;
@@ -35,8 +37,10 @@ class _AddSongScreenState extends State<AddSongScreen> {
   Future<void> _load() async {
     final address = await _storage.read(key: _addressKey);
     final apiKey = await _storage.read(key: _apiKeyKey);
+    final folder = await _storage.read(key: _folderKey);
     if (!mounted) return;
     setState(() {
+      _folder.text = folder ?? '';
       _address.text = address ?? '';
       _apiKey.text = apiKey ?? '';
     });
@@ -47,6 +51,7 @@ class _AddSongScreenState extends State<AddSongScreen> {
     _address.dispose();
     _apiKey.dispose();
     _input.dispose();
+    _folder.dispose();
     super.dispose();
   }
 
@@ -63,8 +68,13 @@ class _AddSongScreenState extends State<AddSongScreen> {
     try {
       await _storage.write(key: _addressKey, value: _address.text.trim());
       await _storage.write(key: _apiKeyKey, value: _apiKey.text.trim());
+      await _storage.write(key: _folderKey, value: _folder.text.trim());
       message = await task(
-        YtptubeClient(address: _address.text, apiKey: _apiKey.text),
+        YtptubeClient(
+          address: _address.text,
+          apiKey: _apiKey.text,
+          folder: _folder.text,
+        ),
       );
     } catch (error) {
       message = 'That did not work: $error';
@@ -217,6 +227,12 @@ class _AddSongScreenState extends State<AddSongScreen> {
               controller: _apiKey,
               obscureText: true,
               decoration: const InputDecoration(labelText: 'YTPTube API key'),
+            ),
+            TextField(
+              controller: _folder,
+              decoration: const InputDecoration(
+                labelText: 'Download folder, e.g. Music-Friend',
+              ),
             ),
           ],
         ),
