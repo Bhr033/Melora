@@ -81,6 +81,12 @@ class _AddSongScreenState extends State<AddSongScreen> {
     if (text.isEmpty) return;
     FocusScope.of(context).unfocus();
     setState(() => _results = const []);
+    final lines = text
+        .split('\n')
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .toList();
+    if (lines.length > 1) return _downloadList(lines);
     await _run((client) async {
       switch (classifySongInput(text)) {
         case SongInputKind.link:
@@ -99,6 +105,50 @@ class _AddSongScreenState extends State<AddSongScreen> {
       }
     });
   }
+
+  /// One song per line. Finished lines leave the box, so pressing the button
+  /// again carries on with whatever is left.
+  Future<void> _downloadList(List<String> lines) => _run((client) async {
+    final left = [...lines];
+    final failed = <String>[];
+    var errorsInARow = 0;
+    for (var index = 0; index < lines.length; index++) {
+      if (!mounted) break;
+      final line = lines[index];
+      setState(() => _message = 'Song ${index + 1} of ${lines.length}: $line');
+      try {
+        final kind = classifySongInput(line);
+        if (kind == SongInputKind.link) {
+          await client.download(firstLink(line)!);
+        } else {
+          final query = kind == SongInputKind.spotifyTrack
+              ? await spotifyQuery(firstLink(line)!)
+              : line.replaceAll('\t', ' ');
+          if (query == null || kind == SongInputKind.unsupportedSpotify) {
+            throw Exception('Unreadable line');
+          }
+          final found = await client.search(query);
+          if (found.isEmpty) throw Exception('Nothing found');
+          await client.download(
+            found.first.url,
+            channel: found.first.channel,
+          );
+        }
+        errorsInARow = 0;
+        left.remove(line);
+        if (mounted) _input.text = left.join('\n');
+      } catch (_) {
+        failed.add(line);
+        // The server is probably unreachable, so do not try the rest.
+        if (++errorsInARow == 3) {
+          return 'Stopped after 3 errors. Check the server, then try again.';
+        }
+      }
+    }
+    return failed.isEmpty
+        ? 'All ${lines.length} songs were sent to your server.'
+        : '${failed.length} failed. They are still in the box to retry.';
+  });
 
   static const _sent =
       'Sent to your server. After it downloads, scan the library in '
@@ -123,10 +173,11 @@ class _AddSongScreenState extends State<AddSongScreen> {
       children: [
         TextField(
           controller: _input,
-          textInputAction: TextInputAction.search,
-          onSubmitted: (_) => _submit(),
+          textInputAction: TextInputAction.newline,
+          minLines: 1,
+          maxLines: 6,
           decoration: const InputDecoration(
-            labelText: 'Song name, or YouTube / Spotify / Instagram link',
+            labelText: 'Song name, link, or a list (one song per line)',
             border: OutlineInputBorder(),
           ),
         ),
