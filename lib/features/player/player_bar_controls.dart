@@ -188,16 +188,7 @@ class MobilePlayerBar extends StatelessWidget {
                           const SizedBox(width: 8),
                           if (constraints.maxWidth >= 480) ...[
                             const PlaybackDeviceButton(),
-                            IconButton(
-                              tooltip: 'Previous',
-                              onPressed: active.previous,
-                              icon: const Icon(Icons.skip_previous_rounded),
-                            ),
                           ],
-                          SpotifinPlayButton(
-                            onPressed: active.toggle,
-                            playing: state.playing,
-                          ),
                           IconButton(
                             tooltip: 'Previous',
                             visualDensity: VisualDensity.compact,
@@ -205,6 +196,10 @@ class MobilePlayerBar extends StatelessWidget {
                                 .read(activePlaybackProvider)
                                 .previous(),
                             icon: const Icon(Icons.skip_previous_rounded),
+                          ),
+                          SpotifinPlayButton(
+                            onPressed: active.toggle,
+                            playing: state.playing,
                           ),
                           IconButton(
                             tooltip: 'Next',
