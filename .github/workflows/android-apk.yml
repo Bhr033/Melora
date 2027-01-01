@@ -41,7 +41,7 @@ jobs:
           --build-number ${{ github.run_number }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: my-music-app
+          name: melora
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
       # The app's "Check for updates" button looks at the latest release.
@@ -52,7 +52,7 @@ jobs:
           gh release create v1.0.${{ github.run_number }}
           build/app/outputs/flutter-apk/app-release.apk
           --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
-          --title "My music app 1.0.${{ github.run_number }}" --notes "Latest build"
+          --title "Melora 1.0.${{ github.run_number }}" --notes "Latest build"
 
       # Runs last, so a failing check never hides the app.
       - run: sudo apt-get update && sudo apt-get install -y clang pkg-config libgtk-3-dev libxi-dev libsecret-1-dev
