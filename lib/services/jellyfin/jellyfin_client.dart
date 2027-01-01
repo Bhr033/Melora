@@ -1,4 +1,26 @@
-i/// Jellyfin saves artists from `ArtistItems` and `AlbumArtists`, but when
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+
+import '../../platform/safe_path_segment.dart';
+import '../../storage/database.dart';
+import '../../storage/track_artists.dart';
+import '../lyrics/lyric_line.dart';
+import 'remote_session.dart';
+import 'session.dart';
+
+class JellyfinException implements Exception {
+  const JellyfinException(this.message, {this.statusCode});
+  final String message;
+  final int? statusCode;
+
+  @override
+  String toString() => message;
+}
+
+/// Jellyfin saves artists from `ArtistItems` and `AlbumArtists`, but when
 /// reading it leaves out any artist it has no page for. Sending that back
 /// would erase them, so both are rebuilt from the plain name fields.
 void keepArtists(Map<String, dynamic> item) {
@@ -19,28 +41,6 @@ void keepArtists(Map<String, dynamic> item) {
     item['AlbumArtist'],
     ...albumArtists,
   ]);
-}
-
-mport 'dart:convert';
-
-import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
-
-import '../../platform/safe_path_segment.dart';
-import '../../storage/database.dart';
-import '../../storage/track_artists.dart';
-import '../lyrics/lyric_line.dart';
-import 'remote_session.dart';
-import 'session.dart';
-
-class JellyfinException implements Exception {
-  const JellyfinException(this.message, {this.statusCode});
-  final String message;
-  final int? statusCode;
-
-  @override
-  String toString() => message;
 }
 
 /// Home network, Tailscale (100.64.0.0/10 and .ts.net) and this device.
