@@ -55,4 +55,5 @@ jobs:
           --title "My music app 1.0.${{ github.run_number }}" --notes "Latest build"
 
       # Runs last, so a failing check never hides the app.
+      - run: sudo apt-get update && sudo apt-get install -y clang pkg-config libgtk-3-dev libxi-dev libsecret-1-dev
       - run: flutter test test/add_song_test.dart
