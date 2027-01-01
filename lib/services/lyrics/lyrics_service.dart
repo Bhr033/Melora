@@ -16,7 +16,7 @@ class LyricsService {
     this.requestTimeout = const Duration(seconds: 10),
   }) : _http = httpClient ?? http.Client();
 
-  static const _headers = {'Lrclib-Client': 'Spotifin/1.0'};
+  static const _headers = {'Lrclib-Client': 'Melora/1.0'};
   static const _durationTolerance = 3;
 
   final JellyfinClient _jellyfin;

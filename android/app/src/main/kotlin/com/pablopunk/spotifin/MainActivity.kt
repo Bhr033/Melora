@@ -1,29 +1,26 @@
 package com.pablopunk.spotifin
 
-import android.content.Context
 import android.content.Intent
+import android.os.Bundle
+import com.ryanheise.audioservice.AudioServiceActivity
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
-import com.oguzhnatly.flutter_android_auto.FAAConstants
-import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.embedding.engine.FlutterEngineCache
 
-class MainActivity : FlutterActivity() {
-    override fun provideFlutterEngine(context: Context): FlutterEngine? {
-        // Use engine from cache if it has been started by Android Auto.
-        return FlutterEngineCache.getInstance()
-            .get(FAAConstants.flutterEngineId)
+// AudioServiceActivity keeps the player and its notification working.
+class MainActivity : AudioServiceActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 33) {
+            requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1)
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
-        // Cache the engine to make it usable by Android Auto.
-        FlutterEngineCache.getInstance()
-            .put(FAAConstants.flutterEngineId, flutterEngine)
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "melora/update")
             .setMethodCallHandler { call, result ->

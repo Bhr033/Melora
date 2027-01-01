@@ -7,7 +7,7 @@ import '../../services/jellyfin/remote_session.dart';
 import '../common/artwork.dart';
 import 'playback_device_menu.dart';
 
-/// Shown when nothing plays here but another Spotifin device is active;
+/// Shown when nothing plays here but another Melora device is active;
 /// tapping it makes the main player control that device.
 class RemoteNowPlayingBar extends ConsumerWidget {
   const RemoteNowPlayingBar({super.key});

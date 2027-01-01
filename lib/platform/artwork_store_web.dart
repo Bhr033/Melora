@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 
 class ArtworkStore {
+  Future<void> evict(String accountId, String itemId) async {}
+
   static const _cacheName = 'spotifin-artwork-v1';
   static const _revisionParameter = '__spotifin_artwork_revision';
   static int _revisionClock = DateTime.now().microsecondsSinceEpoch;

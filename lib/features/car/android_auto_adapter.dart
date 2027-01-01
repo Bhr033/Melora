@@ -20,7 +20,7 @@ class AndroidAutoAdapter {
     if (!state.signedIn) {
       return AAMessageTemplate(
         title: 'Not signed in',
-        message: 'Sign in on your phone to use Spotifin in the car.',
+        message: 'Sign in on your phone to use Melora in the car.',
       );
     }
     if (state.tracks.isEmpty) {

@@ -76,7 +76,7 @@ class RemoteSession {
       userId: json['UserId'] as String? ?? '',
       client: json['Client'] as String? ?? '',
       deviceId: json['DeviceId'] as String? ?? '',
-      deviceName: json['DeviceName'] as String? ?? 'Spotifin device',
+      deviceName: json['DeviceName'] as String? ?? 'Melora device',
       supportsMediaControl: json['SupportsMediaControl'] as bool? ?? false,
       isActive: json['IsActive'] as bool? ?? false,
       nowPlayingItemId: item?['Id'] as String?,

@@ -335,7 +335,7 @@ class RemoteSessionService extends ChangeNotifier {
         .where(
           (item) =>
               item.userId == session.userId &&
-              item.client == 'Spotifin' &&
+              item.client == 'Melora' &&
               item.deviceId != session.deviceId &&
               item.supportsMediaControl &&
               item.isActive,

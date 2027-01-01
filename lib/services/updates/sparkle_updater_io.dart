@@ -7,7 +7,7 @@ class SparkleUpdater {
   const SparkleUpdater._();
 
   static const _feedUrl =
-      'https://github.com/pablopunk/spotifin/releases/latest/download/appcast.xml';
+      'https://github.com/Bhr033/Spotify/releases/latest/download/appcast.xml';
 
   static bool get supported => kReleaseMode && Platform.isMacOS;
 

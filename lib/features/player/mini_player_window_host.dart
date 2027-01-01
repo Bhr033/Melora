@@ -23,7 +23,7 @@ class MiniPlayerWindowHost extends ConsumerStatefulWidget {
 class MiniPlayerWindowHostState extends ConsumerState<MiniPlayerWindowHost> {
   late final RegularWindowController _controller = RegularWindowController(
     size: _initialSize,
-    title: 'Spotifin Mini Player',
+    title: 'Melora Mini Player',
     delegate: _CloseMiniPlayerOnDestroy(ref.read(miniPlayerProvider.notifier)),
   );
 

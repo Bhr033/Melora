@@ -14,7 +14,7 @@ class SpotifinLogo extends StatelessWidget {
     height: size,
     fit: BoxFit.contain,
     filterQuality: FilterQuality.high,
-    semanticLabel: 'Spotifin',
+    semanticLabel: 'Melora',
   );
 }
 
@@ -26,7 +26,7 @@ class SpotifinWordmark extends StatelessWidget {
     blendMode: BlendMode.srcIn,
     shaderCallback: SpotifinGradients.brand.createShader,
     child: Text(
-      'Spotifin',
+      'Melora',
       overflow: TextOverflow.ellipsis,
       style: Theme.of(context).textTheme.titleLarge
           ?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),

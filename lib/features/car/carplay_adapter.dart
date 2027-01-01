@@ -50,11 +50,11 @@ class CarPlayAdapter {
   }
 
   CPListTemplate signedOutTemplate() => CPListTemplate(
-    title: 'Spotifin',
+    title: 'Melora',
     sections: [
       CPListSection(
         items: [
-          CPListItem(text: 'Sign in on your phone to use Spotifin in the car'),
+          CPListItem(text: 'Sign in on your phone to use Melora in the car'),
         ],
       ),
     ],
@@ -62,7 +62,7 @@ class CarPlayAdapter {
   );
 
   CPListTemplate emptyTemplate() => CPListTemplate(
-    title: 'Spotifin',
+    title: 'Melora',
     sections: [
       CPListSection(
         items: [CPListItem(text: 'No music yet. Sync your library first.')],

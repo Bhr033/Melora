@@ -21,7 +21,7 @@ Future<void> main() async {
   unawaited(SparkleUpdater.initialize());
   // just_audio has no native Linux/Windows implementation; register the
   // media_kit backend before JustAudioBackground wraps the platform instance.
-  JustAudioMediaKit.title = 'Spotifin';
+  JustAudioMediaKit.title = 'Melora';
   JustAudioMediaKit.ensureInitialized();
   if (kIsWeb) await BrowserContextMenu.disableContextMenu();
   PaintingBinding.instance.imageCache
@@ -31,6 +31,7 @@ Future<void> main() async {
     androidNotificationChannelId: 'app.spotifin.audio',
     androidNotificationChannelName: 'Music playback',
     androidNotificationOngoing: true,
+    androidNotificationIcon: 'drawable/ic_stat_m',
   );
   await LiquidGlassWidgets.initialize();
   final mainWindow = LiquidGlassWidgets.wrap(

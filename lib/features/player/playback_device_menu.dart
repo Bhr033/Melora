@@ -15,7 +15,7 @@ import '../../services/playback/remote_session_service.dart';
 import 'playback_device_menu_rows.dart';
 
 /// One entry point for choosing where the main player plays: this device,
-/// another Spotifin device, or a Chromecast.
+/// another Melora device, or a Chromecast.
 class PlaybackDeviceButton extends ConsumerWidget {
   const PlaybackDeviceButton({super.key});
 
@@ -111,9 +111,9 @@ class _LiveDeviceListState extends State<_LiveDeviceList> {
             selected: destination == PlaybackDestination.local,
             onTap: () => _choose(const ThisDeviceChoice()),
           ),
-          const DeviceMenuSectionLabel('Spotifin devices'),
+          const DeviceMenuSectionLabel('Melora devices'),
           if (widget.remote.sessions.isEmpty)
-            const DeviceMenuHint('Open Spotifin on another device')
+            const DeviceMenuHint('Open Melora on another device')
           else
             for (final session in widget.remote.sessions)
               DeviceMenuRow(

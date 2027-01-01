@@ -4,7 +4,7 @@ import '../jellyfin/remote_session.dart';
 import 'playback_service.dart';
 import 'remote_session_service.dart';
 
-/// Moves the main player between this device, other Spotifin devices and
+/// Moves the main player between this device, other Melora devices and
 /// Chromecasts, so only one destination plays at a time.
 class PlaybackDeviceSwitcher {
   const PlaybackDeviceSwitcher({

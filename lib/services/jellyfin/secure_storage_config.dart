@@ -49,10 +49,10 @@ bool isKeychainDuplicateItem(Object error) {
 /// code kept for diagnostics); anything else keeps the raw error text.
 String sessionRestoreErrorMessage(Object error) {
   if (isKeychainInteractionNotAllowed(error)) {
-    return 'Could not open saved Spotifin data because the device keychain '
+    return 'Could not open saved Melora data because the device keychain '
         'is locked (-25308 errSecInteractionNotAllowed: User interaction is '
-        'not allowed). Unlock the device and reopen Spotifin; if this keeps '
+        'not allowed). Unlock the device and reopen Melora; if this keeps '
         'happening, sign in again.';
   }
-  return 'Could not open saved Spotifin data: $error';
+  return 'Could not open saved Melora data: $error';
 }

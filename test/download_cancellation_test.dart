@@ -227,6 +227,9 @@ class _BlockingStore implements DownloadStore {
 
 class _FakeArtwork implements ArtworkStore {
   @override
+  Future<void> evict(String accountId, String itemId) async {}
+
+  @override
   Future<ImageProvider?> resolve(
     String accountId,
     String itemId,

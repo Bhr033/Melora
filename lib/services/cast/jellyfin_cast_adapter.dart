@@ -4,7 +4,7 @@
 /// [JellyfinReceiverProtocol]), so the phone only picks the receiver app and
 /// checks the server address is one a Chromecast can reach.
 abstract final class JellyfinCastAdapter {
-  /// Spotifin's own receiver (`cast_receiver/`, hosted on Vercel) speaks the
+  /// Melora's own receiver (`cast_receiver/`, hosted on Vercel) speaks the
   /// same commands as Jellyfin's but plays direct streams from a native Cast
   /// queue, so it starts faster and preloads the next track.
   static const String spotifinReceiverAppId = '41043E83';

@@ -22,7 +22,7 @@ class ReleaseInfo {
     final publishedAt = json['published_at'];
     return ReleaseInfo(
       version: version,
-      name: title == null || title.isEmpty ? 'Spotifin $version' : title,
+      name: title == null || title.isEmpty ? 'Melora $version' : title,
       // Link straight to the APK, so one tap downloads it.
       url: _apkUrl(json) ?? url,
       publishedAt: publishedAt is String

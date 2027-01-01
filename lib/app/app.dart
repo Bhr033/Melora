@@ -96,7 +96,7 @@ class _SpotifinAppState extends ConsumerState<SpotifinApp>
     });
     return MaterialApp(
       navigatorKey: _navigatorKey,
-      title: 'Spotifin',
+      title: 'Melora',
       debugShowCheckedModeBanner: false,
       theme: _theme,
       builder: (context, child) => DuoDisplayHost(

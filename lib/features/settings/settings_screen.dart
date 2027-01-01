@@ -162,7 +162,7 @@ class SettingsScreen extends ConsumerWidget {
               const Divider(indent: 16, endIndent: 16),
               AboutListTile(
                 icon: const Icon(Icons.info_outline_rounded),
-                applicationName: 'Spotifin',
+                applicationName: 'Melora',
                 applicationVersion: packageInfo == null
                     ? null
                     : '${packageInfo.version} (${packageInfo.buildNumber})',
@@ -203,7 +203,7 @@ class SettingsScreen extends ConsumerWidget {
 
   Future<void> _openGitHub(BuildContext context) async {
     final opened = await launchUrl(
-      Uri.parse('https://github.com/pablopunk/spotifin'),
+      Uri.parse('https://github.com/Bhr033/Spotify'),
       mode: LaunchMode.externalApplication,
     );
     if (opened || !context.mounted) return;

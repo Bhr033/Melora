@@ -1,3 +1,5 @@
+import '../../app/providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -195,6 +197,14 @@ class MobilePlayerBar extends StatelessWidget {
                           SpotifinPlayButton(
                             onPressed: active.toggle,
                             playing: state.playing,
+                          ),
+                          IconButton(
+                            tooltip: 'Previous',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () => ProviderScope.containerOf(context)
+                                .read(activePlaybackProvider)
+                                .previous(),
+                            icon: const Icon(Icons.skip_previous_rounded),
                           ),
                           IconButton(
                             tooltip: 'Next',

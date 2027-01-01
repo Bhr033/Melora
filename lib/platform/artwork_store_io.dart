@@ -52,5 +52,17 @@ class ArtworkStore {
     }
   }
 
+  /// Forgets saved copies so a changed cover is fetched again.
+  Future<void> evict(String accountId, String itemId) async {
+    final root = await getApplicationSupportDirectory();
+    for (final width in const [128, 512, 1024]) {
+      final file = File(
+        '${root.path}/artwork/${safePathSegment(accountId)}/'
+        '${safePathSegment(itemId)}-$width.jpg',
+      );
+      if (await file.exists()) await file.delete();
+    }
+  }
+
   void dispose() {}
 }

@@ -48,7 +48,7 @@ class JellyfinClient {
   }) : _http = _TimeoutClient(httpClient ?? http.Client(), requestTimeout);
 
   final http.Client _http;
-  static const _clientName = 'Spotifin';
+  static const _clientName = 'Melora';
   static const _version = '1.0.0';
 
   void close() => _http.close();
@@ -155,7 +155,7 @@ class JellyfinClient {
 
   /// Jellyfin's Recently Played list for audio.
   ///
-  /// This is the source of truth for Spotifin's History list. Jellyfin
+  /// This is the source of truth for Melora's History list. Jellyfin
   /// derives it server-side from playback reports (`/Sessions/Playing`,
   /// `/Sessions/Playing/Progress`, `/Sessions/Playing/Stopped`, which this
   /// app already sends): each report updates the item's `UserData`
@@ -306,6 +306,46 @@ class JellyfinClient {
         ? await _http.post(uri, headers: _headers(session))
         : await _http.delete(uri, headers: _headers(session));
     _ensureSuccess(response);
+  }
+
+  /// Renames a song, sets its genre and optionally replaces its cover.
+  Future<void> updateSong(
+    JellyfinSession session,
+    String itemId, {
+    required String name,
+    required String genre,
+    required String coverItemId,
+    List<int>? cover,
+  }) async {
+    final item = await _getJson(
+      session,
+      _uri(session, '/Users/${session.userId}/Items/$itemId'),
+    );
+    item['Name'] = name;
+    if (genre.isNotEmpty) {
+      item['Genres'] = genre.split(',').map((g) => g.trim()).toList();
+    }
+    // Stops the next library scan from undoing the edit.
+    item['LockData'] = true;
+    _ensureSuccess(
+      await _http.post(
+        _uri(session, '/Items/$itemId'),
+        headers: {..._headers(session), 'Content-Type': 'application/json'},
+        body: jsonEncode(item),
+      ),
+    );
+    if (cover == null) return;
+    final png = cover.length > 1 && cover[0] == 0x89 && cover[1] == 0x50;
+    _ensureSuccess(
+      await _http.post(
+        _uri(session, '/Items/$coverItemId/Images/Primary'),
+        headers: {
+          ..._headers(session),
+          'Content-Type': png ? 'image/png' : 'image/jpeg',
+        },
+        body: base64Encode(cover),
+      ),
+    );
   }
 
   Future<void> deleteItem(JellyfinSession session, String itemId) async {
@@ -595,14 +635,14 @@ class JellyfinClient {
   }
 
   String get _deviceName {
-    if (kIsWeb) return 'Spotifin Web';
+    if (kIsWeb) return 'Melora Web';
     return switch (defaultTargetPlatform) {
-      TargetPlatform.android => 'Spotifin on Android',
-      TargetPlatform.iOS => 'Spotifin on iPhone',
-      TargetPlatform.macOS => 'Spotifin on macOS',
-      TargetPlatform.windows => 'Spotifin on Windows',
-      TargetPlatform.linux => 'Spotifin on Linux',
-      TargetPlatform.fuchsia => 'Spotifin',
+      TargetPlatform.android => 'Melora on Android',
+      TargetPlatform.iOS => 'Melora on iPhone',
+      TargetPlatform.macOS => 'Melora on macOS',
+      TargetPlatform.windows => 'Melora on Windows',
+      TargetPlatform.linux => 'Melora on Linux',
+      TargetPlatform.fuchsia => 'Melora',
     };
   }
 

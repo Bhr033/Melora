@@ -29,7 +29,7 @@ class SpotifinWindows extends ConsumerStatefulWidget {
 class _SpotifinWindowsState extends ConsumerState<SpotifinWindows> {
   late final _main = RegularWindowController(
     size: widget.frame.saved?.size ?? MainWindowFrame.defaultSize,
-    title: 'Spotifin',
+    title: 'Melora',
     delegate: _QuitWhenMainWindowCloses(),
   );
 

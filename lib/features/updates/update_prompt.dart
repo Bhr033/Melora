@@ -45,8 +45,8 @@ Future<void> showUpToDateDialog(BuildContext context, String? version) =>
         title: const Text("You're up to date"),
         content: Text(
           version == null
-              ? 'Spotifin is up to date.'
-              : 'Spotifin $version is the latest version.',
+              ? 'Melora is up to date.'
+              : 'Melora $version is the latest version.',
         ),
         actions: [
           FilledButton(

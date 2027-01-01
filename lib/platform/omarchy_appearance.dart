@@ -5,7 +5,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 
-/// The desktop values Spotifin uses to style its glass and controls.
+/// The desktop values Melora uses to style its glass and controls.
 typedef OmarchyAppearance = ({
   Color? accent,
   Color? background,

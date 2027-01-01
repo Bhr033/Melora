@@ -21,7 +21,7 @@ import 'jellyfin_receiver_protocol.dart';
 ///
 /// iOS uses the official Cast SDK (~4.8.4 XCFramework with arm64 simulator
 /// slices); Android uses the Cast framework. Initialization launches the
-/// Spotifin receiver ([receiverAppId], `41043E83` by default) so
+/// Melora receiver ([receiverAppId], `41043E83` by default) so
 /// playback reporting stays server-side. Music keeps playing when the app is
 /// killed (`stopCastingOnAppTerminated=false`) and sessions suspend in
 /// background for lockscreen/Control Center control.

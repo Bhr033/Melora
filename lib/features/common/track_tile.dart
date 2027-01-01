@@ -9,6 +9,7 @@ import 'artist_links.dart';
 import 'artwork.dart';
 import 'context_menu.dart';
 import 'design_system.dart';
+import 'edit_song.dart';
 import 'glass_popup_menu.dart';
 import 'mobile_track_queue_actions.dart';
 import 'playlist_actions.dart';
@@ -212,6 +213,7 @@ enum _TrackAction {
   download,
   removeDownload,
   delete,
+  edit,
 }
 
 class _DownloadIndicator extends StatelessWidget {
@@ -358,6 +360,11 @@ List<PopupMenuEntry<_TrackAction>> _trackMenuItems(
       label: downloadStatus == 'complete' ? 'Remove download' : 'Download',
     ),
   ),
+  const PopupMenuItem(
+    height: 40,
+    value: _TrackAction.edit,
+    child: SpotifinMenuLabel(icon: Icons.edit_rounded, label: 'Edit song'),
+  ),
   const PopupMenuDivider(height: 9),
   const PopupMenuItem(
     height: 40,
@@ -426,6 +433,8 @@ Future<void> _handleTrackAction(
     await _removeDownload(context, ref, track);
   } else if (action == _TrackAction.playlist) {
     await _addToPlaylist(context, ref, track);
+  } else if (action == _TrackAction.edit) {
+    await editSong(context, ref, track);
   } else if (action == _TrackAction.delete) {
     await _deleteTrack(context, ref, track);
   }

@@ -18,15 +18,24 @@ List<String> moodTrackIds(Playlist? playlist) => playlist == null
 
 /// Genre or tag words that put a song in a mood without tagging it by hand.
 const moodWords = {
-  'Focus': ['classical', 'instrumental', 'ambient', 'lo-fi', 'lofi', 'study'],
-  'Chill': ['chill', 'acoustic', 'jazz', 'melody', 'soft', 'r&b', 'lounge'],
-  'Energetic': ['dance', 'hip hop', 'hip-hop', 'rap', 'rock', 'edm', 'party'],
-  'Sad': ['sad', 'blues', 'heartbreak', 'melancholy'],
+  'Focus': ['classical', 'instrumental', 'ambient', 'lo-fi', 'lofi', 'study', 'bgm', 'theme'],
+  'Chill': ['chill', 'acoustic', 'jazz', 'melody', 'soft', 'r&b', 'lounge', 'romantic', 'love'],
+  'Energetic': ['dance', 'hip hop', 'hip-hop', 'rap', 'rock', 'edm', 'party', 'kuthu', 'gaana', 'mass', 'குத்து'],
+  'Sad': ['sad', 'blues', 'heartbreak', 'melancholy', 'sogam', 'broken', 'pain', 'சோக'],
 };
 
 bool matchesMood(String mood, Iterable<String> labels) => labels.any(
   (label) => moodWords[mood]!.any(label.toLowerCase().contains),
 );
+
+/// Whole words in the title or album, for songs that have no genre.
+bool _titleMatches(String mood, Track track) {
+  final words = '${track.name} ${track.album}'
+      .toLowerCase()
+      .split(RegExp(r'[\s\-_|()\[\].,:!]+'))
+      .toSet();
+  return moodWords[mood]!.any(words.contains);
+}
 
 List<String> _labels(Track track) =>
     (jsonDecode(track.labels) as List<dynamic>).cast<String>();
@@ -54,7 +63,9 @@ class MoodSection extends ConsumerWidget {
     final chosen = tracks
         .where(
           (track) =>
-              ids.contains(track.id) || matchesMood(mood, _labels(track)),
+              ids.contains(track.id) ||
+              matchesMood(mood, _labels(track)) ||
+              _titleMatches(mood, track),
         )
         .toList();
     if (chosen.isEmpty) {
