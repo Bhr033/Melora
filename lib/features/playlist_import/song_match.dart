@@ -49,6 +49,7 @@ Track? findInLibrary(SpotifySong wanted, List<Track> tracks) {
       .where((name) => name.isNotEmpty)
       .toList();
   Track? loose;
+  Track? sameName;
   for (final track in tracks) {
     final name = _words(track.name);
     final credit = _words(track.artist);
@@ -56,12 +57,13 @@ Track? findInLibrary(SpotifySong wanted, List<Track> tracks) {
     final sameArtist = artists.any(
       (artist) => _contains(credit, artist) || _contains(name, artist),
     );
-    if (plainTitle(track.name) == title &&
-        (artists.isEmpty || sameArtist || credit == 'unknown artist')) {
-      return track;
+    if (plainTitle(track.name) == title) {
+      if (artists.isEmpty || sameArtist) return track;
+      // The singer may be missing, or be the name of a music label.
+      sameName ??= track;
     }
     // Long video names such as "Song | Movie | Artist".
     if (sameArtist && _contains(name, title)) loose ??= track;
   }
-  return loose;
+  return loose ?? sameName;
 }

@@ -43,7 +43,9 @@ void main() {
     expect(find('Let Me Love You', 'DJ Snake, Justin Bieber'), '3');
     expect(find('Aeroplane (From "Scene")', 'Anirudh'), '2');
     expect(find('Bad Boy', 'Leslieex'), isNull);
-    expect(find('Let Me Love You', 'Someone Else'), isNull);
+    // A renamed song is still found when only the name agrees.
+    expect(find('Let Me Love You', 'Someone Else'), '3');
+    expect(find('Let Me Go', 'DJ Snake'), isNull);
   });
 
   test('typed lines and download names are cleaned', () {
