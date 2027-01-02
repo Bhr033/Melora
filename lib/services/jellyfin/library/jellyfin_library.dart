@@ -118,6 +118,9 @@ class JellyfinLibrary {
     await _refetchPlaylists(lease, session);
   }
 
+  Future<void> reloadPlaylists(AccountLease lease) =>
+      _refetchPlaylists(lease, lease.session);
+
   Future<void> renamePlaylist(
     AccountLease lease,
     String playlistId,

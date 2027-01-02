@@ -410,6 +410,30 @@ class JellyfinClient {
     _ensureSuccess(response);
   }
 
+  Future<void> removeFromPlaylist(
+    JellyfinSession session,
+    String playlistId,
+    String trackId,
+  ) async {
+    final content = await _getJson(
+      session,
+      _uri(session, '/Playlists/$playlistId/Items', {'userId': session.userId}),
+    );
+    final entries = [
+      for (final item in content['Items'] as List<dynamic>? ?? const [])
+        if ((item as Map)['Id'] == trackId) item['PlaylistItemId'] as String,
+    ];
+    if (entries.isEmpty) return;
+    _ensureSuccess(
+      await _http.delete(
+        _uri(session, '/Playlists/$playlistId/Items', {
+          'entryIds': entries.join(','),
+        }),
+        headers: _headers(session),
+      ),
+    );
+  }
+
   Future<void> createPlaylist(
     JellyfinSession session,
     String name,

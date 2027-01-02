@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotifin/features/mood/mood_section.dart';
+import 'package:spotifin/storage/database.dart';
 import 'package:spotifin/services/jellyfin/jellyfin_client.dart';
 import 'package:spotifin/services/ytptube/song_link.dart';
 import 'package:spotifin/services/ytptube/ytptube_client.dart';
@@ -61,5 +62,16 @@ void main() {
     expect(item['AlbumArtists'], [
       {'Name': 'Thaman S'},
     ]);
+  });
+
+  test('a mood chosen by hand replaces the automatic one', () {
+    const playlists = [
+      Playlist(id: 'a', name: 'Mood: Gym', trackIds: '["1"]'),
+      Playlist(id: 'b', name: 'Mood: None', trackIds: '["2"]'),
+    ];
+    expect(allMoods(playlists), [...moods, 'Gym']);
+    expect(chosenMoods('1', playlists), {'Gym'});
+    expect(chosenMoods('2', playlists), isEmpty);
+    expect(chosenMoods('3', playlists), isNull);
   });
 }

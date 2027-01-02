@@ -643,6 +643,12 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<void> reloadPlaylists() async {
+    final lease = _leaseOrActivate();
+    if (lease == null) return;
+    await ref.read(jellyfinLibraryProvider).reloadPlaylists(lease);
+  }
+
   Future<void> renamePlaylist(String playlistId, String name) async {
     final scope = _scope;
     final lease = _leaseOrActivate();

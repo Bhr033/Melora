@@ -155,34 +155,48 @@ class MobilePlayerBar extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          Artwork(
-                            itemId: track.albumId ?? track.id,
-                            size: 44,
-                            borderRadius: SpotifinRadii.small,
-                          ),
-                          const SizedBox(width: 12),
                           Expanded(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  track.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.titleSmall,
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  _subtitleFor(state, track.artist),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        color: SpotifinColors.textMuted,
-                                      ),
-                                ),
-                              ],
+                            child: _SwipeToSkip(
+                              active: active,
+                              child: Row(
+                                children: [
+                                  Artwork(
+                                    itemId: track.albumId ?? track.id,
+                                    size: 44,
+                                    borderRadius: SpotifinRadii.small,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          track.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleSmall,
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          _subtitleFor(state, track.artist),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.copyWith(
+                                                color: SpotifinColors.textMuted,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -226,6 +240,47 @@ class MobilePlayerBar extends StatelessWidget {
       },
     );
   }
+}
+
+/// Swipe left for the next song, right for the previous one.
+class _SwipeToSkip extends StatefulWidget {
+  const _SwipeToSkip({required this.active, required this.child});
+
+  final ActivePlayback active;
+  final Widget child;
+
+  @override
+  State<_SwipeToSkip> createState() => _SwipeToSkipState();
+}
+
+class _SwipeToSkipState extends State<_SwipeToSkip> {
+  var _distance = 0.0;
+
+  Future<void> _end(DragEndDetails details) async {
+    final distance = _distance;
+    final velocity = details.primaryVelocity ?? 0;
+    setState(() => _distance = 0);
+    if (distance < -60 || velocity < -400) {
+      await widget.active.next();
+    } else if (distance > 60 || velocity > 400) {
+      // From the start of a song, previous goes to the song before it.
+      await widget.active.seek(Duration.zero);
+      await widget.active.previous();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onHorizontalDragUpdate: (details) =>
+        setState(() => _distance += details.primaryDelta ?? 0),
+    onHorizontalDragEnd: _end,
+    onHorizontalDragCancel: () => setState(() => _distance = 0),
+    child: Transform.translate(
+      offset: Offset(_distance.clamp(-60.0, 60.0), 0),
+      child: widget.child,
+    ),
+  );
 }
 
 class _TrackSummary extends StatelessWidget {

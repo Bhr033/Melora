@@ -33,7 +33,7 @@ class PlaylistsSection extends ConsumerWidget {
                 onOpenPlaylists ??
                 () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => const LibraryScreen(initialTabIndex: 3),
+                    builder: (_) => const LibraryScreen(initialTabIndex: 1),
                   ),
                 ),
             itemCount: playlists.length,

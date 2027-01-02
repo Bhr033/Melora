@@ -75,7 +75,7 @@ class LibraryScreen extends ConsumerWidget {
                   pinned: true,
                   delegate: PinnedTabBar(
                     SpotifinTabBar(
-                      labels: ['Songs', 'Albums', 'Artists', 'Playlists'],
+                      labels: ['Songs', 'Playlists', 'Albums', 'Artists'],
                     ),
                   ),
                 ),
@@ -83,9 +83,9 @@ class LibraryScreen extends ConsumerWidget {
               body: TabBarView(
                 children: [
                   _TrackList(tracks: tracks),
+                  _PlaylistsTab(tracks: tracks),
                   _LibraryCollections(tracks: tracks),
                   _LibraryCollections(tracks: tracks, artist: true),
-                  _PlaylistsTab(tracks: tracks),
                 ],
               ),
             );
@@ -160,7 +160,7 @@ class _LibraryCollections extends ConsumerWidget {
     );
     return MobileCoverflowScope(
       viewId: viewId,
-      tabIndex: artist ? 2 : 1,
+      tabIndex: artist ? 3 : 2,
       collection: MobileCoverflowCollection(
         items: items,
         contextTracks: tracks,
@@ -434,7 +434,7 @@ class _PlaylistsTab extends ConsumerWidget {
         ];
         return MobileCoverflowScope(
           viewId: 'library:playlists',
-          tabIndex: 3,
+          tabIndex: 1,
           collection: MobileCoverflowCollection(
             items: items,
             contextTracks: tracks,

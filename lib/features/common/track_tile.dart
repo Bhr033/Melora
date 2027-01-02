@@ -12,6 +12,7 @@ import 'design_system.dart';
 import 'edit_song.dart';
 import 'glass_popup_menu.dart';
 import 'mobile_track_queue_actions.dart';
+import '../mood/mood_section.dart';
 import 'playlist_actions.dart';
 import 'glass_overlays.dart';
 
@@ -207,6 +208,7 @@ class TrackTileContent extends StatelessWidget {
 enum _TrackAction {
   favorite,
   playlist,
+  mood,
   playNext,
   queue,
   startRadio,
@@ -318,6 +320,10 @@ List<PopupMenuEntry<_TrackAction>> _trackMenuItems(
       icon: track.favorite ? Icons.favorite : Icons.favorite_border,
       label: track.favorite ? 'Remove favorite' : 'Favorite',
     ),
+  ),
+  const PopupMenuItem(
+    value: _TrackAction.mood,
+    child: Text('Change mood'),
   ),
   const PopupMenuItem(
     height: 40,
@@ -433,6 +439,8 @@ Future<void> _handleTrackAction(
     await _removeDownload(context, ref, track);
   } else if (action == _TrackAction.playlist) {
     await _addToPlaylist(context, ref, track);
+  } else if (action == _TrackAction.mood) {
+    await changeMood(context, ref, track);
   } else if (action == _TrackAction.edit) {
     await editSong(context, ref, track);
   } else if (action == _TrackAction.delete) {

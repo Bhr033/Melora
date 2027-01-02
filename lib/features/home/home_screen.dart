@@ -35,7 +35,7 @@ import '../mood/mood_section.dart';
 import 'home_section.dart';
 import 'playlists_section.dart';
 
-enum _SearchFilter { all, songs, artists, albums, downtify }
+enum _SearchFilter { all, songs, albums, artists, downtify }
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({this.searchFocusNode, this.onOpenLibraryTab, super.key});
@@ -315,7 +315,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 SliverToBoxAdapter(
                   child: PlaylistsSection(
                     tracks: tracks,
-                    onOpenPlaylists: () => _openLibraryTab(3),
+                    onOpenPlaylists: () => _openLibraryTab(1),
                   ),
                 ),
                 if (catalog.favorites.isNotEmpty)
@@ -585,11 +585,11 @@ class _SearchResults extends ConsumerWidget {
                 ]
               : switch (filter) {
                   _SearchFilter.all => [
-                    if (artists.isNotEmpty) ...[
+                    if (tracks.isNotEmpty) ...[
                       const SliverToBoxAdapter(
-                        child: SpotifinPageTitle('Artists'),
+                        child: SpotifinPageTitle('Songs'),
                       ),
-                      _CollectionResults(entries: artists, artist: true),
+                      _SongResults(tracks: tracks),
                     ],
                     if (albums.isNotEmpty) ...[
                       const SliverToBoxAdapter(
@@ -597,11 +597,11 @@ class _SearchResults extends ConsumerWidget {
                       ),
                       _CollectionResults(entries: albums),
                     ],
-                    if (tracks.isNotEmpty) ...[
+                    if (artists.isNotEmpty) ...[
                       const SliverToBoxAdapter(
-                        child: SpotifinPageTitle('Songs'),
+                        child: SpotifinPageTitle('Artists'),
                       ),
-                      _SongResults(tracks: tracks),
+                      _CollectionResults(entries: artists, artist: true),
                     ],
                     if (visibleExternal.isNotEmpty) ...[
                       const SliverToBoxAdapter(
