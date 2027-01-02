@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../services/ytptube/song_link.dart';
 import '../../services/ytptube/ytptube_client.dart';
+import '../playlist_import/playlist_import_screen.dart';
 
 const _addressKey = 'ytptube_address';
 const _apiKeyKey = 'ytptube_api_key';
@@ -181,6 +182,16 @@ class _AddSongScreenState extends State<AddSongScreen> {
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        OutlinedButton.icon(
+          icon: const Icon(Icons.playlist_add_rounded),
+          label: const Text('Import a Spotify playlist'),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const PlaylistImportScreen(),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
         TextField(
           controller: _input,
           textInputAction: TextInputAction.newline,

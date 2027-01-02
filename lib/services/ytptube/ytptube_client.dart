@@ -66,6 +66,22 @@ String ytptubeOptionsFor(String channel) =>
     ? '$ytptubeAudioOptions --download-sections "*5-inf"'
     : ytptubeAudioOptions;
 
+/// Saves the file under a known name and singer, so it can be found again.
+String ytptubeNameOptions(String title, String artist) {
+  String safe(String value) =>
+      value.replaceAll(RegExp(r'["\\%\r\n]'), '').trim();
+  return [
+    if (safe(title).isNotEmpty) ...[
+      '--replace-in-metadata title "^.*\$" "${safe(title)}"',
+      '--parse-metadata "title:%(meta_title)s"',
+    ],
+    if (safe(artist).isNotEmpty) ...[
+      '--replace-in-metadata uploader "^.*\$" "${safe(artist)}"',
+      '--parse-metadata "uploader:%(meta_artist)s"',
+    ],
+  ].join(' ');
+}
+
 /// Channel name of a pasted YouTube link, or empty if it cannot be read.
 Future<String> _youtubeChannel(String url) async {
   final host = Uri.tryParse(url)?.host ?? '';
@@ -129,8 +145,16 @@ class YtptubeClient {
     );
   }
 
-  Future<void> download(String url, {String? channel}) async {
-    final options = ytptubeOptionsFor(channel ?? await _youtubeChannel(url));
+  Future<void> download(
+    String url, {
+    String? channel,
+    String title = '',
+    String artist = '',
+  }) async {
+    final options = [
+      ytptubeOptionsFor(channel ?? await _youtubeChannel(url)),
+      ytptubeNameOptions(title, artist),
+    ].join(' ').trim();
     final response = await http
         .post(
           base.resolve('api/history'),

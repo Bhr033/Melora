@@ -427,6 +427,34 @@ class JellyfinClient {
     _ensureSuccess(response);
   }
 
+  /// Like [createPlaylist], returning the new playlist's id.
+  Future<String> createPlaylistWithId(
+    JellyfinSession session,
+    String name,
+    List<String> trackIds,
+  ) async {
+    final response = await _http.post(
+      _uri(session, '/Playlists'),
+      headers: {..._headers(session), 'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'Name': name,
+        'Ids': trackIds,
+        'UserId': session.userId,
+        'MediaType': 'Audio',
+      }),
+    );
+    return _decodeResponse(response)['Id'] as String;
+  }
+
+  Future<void> scanLibrary(JellyfinSession session) async {
+    _ensureSuccess(
+      await _http.post(
+        _uri(session, '/Library/Refresh'),
+        headers: _headers(session),
+      ),
+    );
+  }
+
   Future<void> renamePlaylist(
     JellyfinSession session,
     String playlistId,
