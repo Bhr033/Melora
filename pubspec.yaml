@@ -143,4 +143,7 @@ flutter:
   # see https://flutter.dev/to/font-from-package
 
 dependency_overrides:
+  # Local copy so the notification always has a previous button.
+  just_audio_background:
+    path: packages/just_audio_background
   permission_handler_android: 13.0.1
