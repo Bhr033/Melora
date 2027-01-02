@@ -48,6 +48,14 @@ void main() {
     expect(find('Let Me Go', 'DJ Snake'), isNull);
   });
 
+  test('finds a song named with its singer first', () {
+    final tracks = [_track('1', 'Pal Dabba - Aeroplane', 'Unknown artist')];
+    expect(
+      findInLibrary((title: 'Aeroplane', artist: 'Paal Dabba'), tracks)?.id,
+      '1',
+    );
+  });
+
   test('typed lines and download names are cleaned', () {
     expect(parseSongList('1. Song - Singer\n\nOther'), [
       (title: 'Song', artist: 'Singer'),

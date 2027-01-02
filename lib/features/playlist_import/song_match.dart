@@ -57,7 +57,10 @@ Track? findInLibrary(SpotifySong wanted, List<Track> tracks) {
     final sameArtist = artists.any(
       (artist) => _contains(credit, artist) || _contains(name, artist),
     );
-    if (plainTitle(track.name) == title) {
+    // "Singer - Song" and "Song - Singer" both count as the song's name.
+    final parts = track.name.split(RegExp(r' [-–] '));
+    if (plainTitle(track.name) == title ||
+        parts.any((part) => plainTitle(part) == title)) {
       if (artists.isEmpty || sameArtist) return track;
       // The singer may be missing, or be the name of a music label.
       sameName ??= track;
